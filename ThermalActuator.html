@@ -90,7 +90,6 @@
 
 .carousel-track {
   display: flex;
-  gap: 1px;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scroll-behavior: smooth;
@@ -282,43 +281,6 @@
     let hideTimeout;
     let autoSlideTimer;
     let resumeTimeout;
-
-// --- RESIZE ALIGNMENT FIX ---
-    const slides = track.querySelectorAll('.carousel-slide');
-    let currentIndex = 0;
-    let isResizing = false;
-    let resizeTimer;
-
-    // Keep track of which slide is currently active
-    track.addEventListener('scroll', () => {
-      if (!isResizing) {
-        let closest = 0;
-        let minDiff = Infinity;
-        slides.forEach((slide, i) => {
-          const diff = Math.abs(track.scrollLeft - slide.offsetLeft);
-          if (diff < minDiff) {
-            minDiff = diff;
-            closest = i;
-          }
-        });
-        currentIndex = closest;
-      }
-    }, { passive: true });
-
-    // Instantly re-snap to the active slide's exact pixel position on resize
-    const alignSlide = () => {
-      isResizing = true;
-      track.scrollTo({
-        left: slides[currentIndex].offsetLeft,
-        behavior: 'instant'
-      });
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(() => {
-        isResizing = false;
-      }, 150);
-    };
-
-    window.addEventListener('resize', alignSlide);
 
     // --- AUTO-SLIDE LOGIC ---
     const startAutoSlide = () => {
