@@ -235,8 +235,8 @@
         <div class="carousel-slide"><img src="images/ECE449_MWP_ThermalActuator_GoldEtch.jpg" alt="Gold Etch" width="1280" height="1024"></div>
         <div class="carousel-slide"><img src="images/ECE449_MWP_ThermalActuator_MetalEtch.jpg" alt="MetalEtch" style="object-fit: contain; background: transparent;"></div>
         <div class="carousel-slide"><img src="images/ECE449_MWP_ThermalActuator_MetalEtch_CloseUp.jpg" alt="MetalEtchCloseUp" width="1280" height="1024"></div>
-        <div class="carousel-slide"><img src="images/ECE449_ThermalActuator_mirror.jpg" alt="mirror" width="1280" height="1024"></div>
         <div class="carousel-slide"><img src="images/ECE449_ThermalActuator_mirror_design.jpg" alt="mirrorDesign" width="1280" height="1024"></div>
+        <div class="carousel-slide"><img src="images/ECE449_ThermalActuator_mirror.jpg" alt="mirror" width="1280" height="1024"></div>
       </div>
       <button class="carousel-btn prev-btn" onclick="moveSlide('thermal-actuator-track', -1)" aria-label="Previous slide">&#10094;</button>
       <button class="carousel-btn next-btn" onclick="moveSlide('thermal-actuator-track', 1)" aria-label="Next slide">&#10095;</button>
@@ -265,20 +265,28 @@
 <script>
   function moveSlide(trackId, direction) {
     const track = document.getElementById(trackId);
-    const slideWidth = track.clientWidth;
-    const maxScroll = track.scrollWidth - slideWidth;
+    const slides = track.querySelectorAll('.carousel-slide');
+    if (!slides.length) return;
 
-    // Wrap back to start if clicking "next" on the last slide
-    if (direction > 0 && track.scrollLeft >= maxScroll - 5) {
-      track.scrollTo({ left: 0, behavior: 'smooth' });
-    } 
-    // Wrap to end if clicking "prev" on the first slide
-    else if (direction < 0 && track.scrollLeft <= 5) {
-      track.scrollTo({ left: maxScroll, behavior: 'smooth' });
-    } 
-    else {
-      track.scrollBy({ left: direction * slideWidth, behavior: 'smooth' });
-    }
+    // Find the slide currently closest to the left edge
+    let currentIndex = 0;
+    let minDiff = Infinity;
+    slides.forEach((slide, i) => {
+      const diff = Math.abs(track.scrollLeft - slide.offsetLeft);
+      if (diff < minDiff) {
+        minDiff = diff;
+        currentIndex = i;
+      }
+    });
+
+    // Wrap around cleanly at the first and last slides
+    const nextIndex = (currentIndex + direction + slides.length) % slides.length;
+
+    // Scroll directly to the target slide's exact position (accounts for zoom and gap)
+    track.scrollTo({
+      left: slides[nextIndex].offsetLeft,
+      behavior: 'smooth'
+    });
 
     if (document.activeElement instanceof HTMLElement) {
       document.activeElement.blur();
@@ -287,23 +295,53 @@
 
   document.querySelectorAll('.carousel-container').forEach(carousel => {
     const track = carousel.querySelector('.carousel-track');
+    const slides = track.querySelectorAll('.carousel-slide');
     let hideTimeout;
     let autoSlideTimer;
     let resumeTimeout;
+
+    // --- RESIZE & ZOOM ALIGNMENT FIX ---
+    let currentIndex = 0;
+    let isResizing = false;
+    let resizeTimer;
+
+    // Keep track of which slide is currently active
+    track.addEventListener('scroll', () => {
+      if (!isResizing) {
+        let closest = 0;
+        let minDiff = Infinity;
+        slides.forEach((slide, i) => {
+          const diff = Math.abs(track.scrollLeft - slide.offsetLeft);
+          if (diff < minDiff) {
+            minDiff = diff;
+            closest = i;
+          }
+        });
+        currentIndex = closest;
+      }
+    }, { passive: true });
+
+    // Instantly re-snap to the active slide's exact pixel position on resize/zoom
+    const alignSlide = () => {
+      if (!slides.length) return;
+      isResizing = true;
+      track.scrollTo({
+        left: slides[currentIndex].offsetLeft,
+        behavior: 'instant'
+      });
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        isResizing = false;
+      }, 150);
+    };
+
+    window.addEventListener('resize', alignSlide);
 
     // --- AUTO-SLIDE LOGIC ---
     const startAutoSlide = () => {
       clearInterval(autoSlideTimer);
       autoSlideTimer = setInterval(() => {
-        const slideWidth = track.clientWidth;
-        const maxScroll = track.scrollWidth - slideWidth;
-
-        // Loop back to first slide at the end, otherwise advance 1 slide
-        if (track.scrollLeft >= maxScroll - 5) {
-          track.scrollTo({ left: 0, behavior: 'smooth' });
-        } else {
-          track.scrollBy({ left: slideWidth, behavior: 'smooth' });
-        }
+        moveSlide(track.id, 1);
       }, 5000); // Slides every 5 seconds when idle
     };
 
