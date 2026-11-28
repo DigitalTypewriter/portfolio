@@ -105,13 +105,13 @@
   scroll-snap-align: start;
 }
 
-    .carousel-slide img {
+.carousel-slide img {
   width: 100%;
   aspect-ratio: 1280 / 1024;
   height: auto;
-  object-fit: contain;
-  background: #000;
-  border-radius: 0; /* Sharp corners */
+  object-fit: contain;     /* Fits the entire photo inside the frame without cropping */
+  background: transparent; /* Removes the black sidebars */
+  border-radius: 0;
   display: block;
   margin-bottom: 0;
 }
@@ -225,9 +225,13 @@
         <div class="carousel-slide"><img src="images/Takeout_45deg_design3.jpg" alt="Takeout 45 degree design 3" width="1280" height="1024"></div>
         <div class="carousel-slide"><img src="images/Takeout_75deg.jpg" alt="Takeout 75 degree view" width="1280" height="1024"></div>
         <div class="carousel-slide"><img src="images/Takeout_CloseUp_design1.jpg" alt="Takeout close up design 1" width="1280" height="1024"></div>
+        <div class="carousel-slide"><img src="images/ECE449_MWP_ThermalActuator_GoldEtch.jpg" alt="Gold Etch" width="1280" height="1024"></div>
+        <div class="carousel-slide"><img src="images/ECE449_MWP_ThermalActuator_MetalEtch.jpg" alt="Portrait view" style="object-fit: contain; background: transparent;"></div>
+        <div class="carousel-slide"><img src="images/ECE449_MWP_ThermalActuator_MetalEtch_CloseUp.jpg" alt="Gold Etch" width="1280" height="1024"></div>
       </div>
       <button class="carousel-btn prev-btn" onclick="moveSlide('thermal-actuator-track', -1)" aria-label="Previous slide">&#10094;</button>
       <button class="carousel-btn next-btn" onclick="moveSlide('thermal-actuator-track', 1)" aria-label="Next slide">&#10095;</button>
+      
     </div>
 
     <!-- RIGHT: TEXT -->
