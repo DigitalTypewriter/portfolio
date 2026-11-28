@@ -282,6 +282,30 @@
     let autoSlideTimer;
     let resumeTimeout;
 
+    let currentIndex = 0;
+let isResizing = false;
+let resizeTimer;
+
+// Keep track of which slide is currently active
+track.addEventListener('scroll', () => {
+  if (!isResizing) {
+    currentIndex = Math.round(track.scrollLeft / track.clientWidth);
+  }
+}, { passive: true });
+
+// Instantly re-snap to the active slide when the window resizes
+window.addEventListener('resize', () => {
+  isResizing = true;
+  track.scrollTo({
+    left: currentIndex * track.clientWidth,
+    behavior: 'instant'
+  });
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    isResizing = false;
+  }, 100);
+});
+
     // --- AUTO-SLIDE LOGIC ---
     const startAutoSlide = () => {
       clearInterval(autoSlideTimer);
