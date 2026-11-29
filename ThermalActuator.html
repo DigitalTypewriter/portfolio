@@ -110,6 +110,12 @@
 .carousel-slide {
   flex: 0 0 100%;
   scroll-snap-align: start;
+  display: flex;          /* Stacks image and caption vertically */
+  flex-direction: column;
+}
+
+.carousel-slide .media-caption {
+  flex: 1;                /* Stretches shorter black bars to match the tallest one */
 }
 
 .carousel-slide img {
@@ -223,8 +229,8 @@
       box-sizing: border-box; /* Keeps padding flush with the media edges */
       background: #000;
       color: #fff;
-      padding: 12px 16px;
-      font-size: 0.85rem;
+      padding: 10px 12px;
+      font-size: 0.75rem;
       line-height: 1.45;
       text-align: left;
     }
