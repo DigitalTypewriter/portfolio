@@ -585,10 +585,19 @@ body.menu-open .nav-toggle {
   });
 
   // --- FULL-SCREEN NAV OVERLAY TOGGLE ---
+const nav = document.querySelector('nav');
   const navToggle = document.getElementById('navToggle');
   const navOverlay = document.getElementById('navOverlay');
 
   function setMenuState(isOpen) {
+    if (isOpen) {
+      // Hold the exact space nav leaves behind so the page doesn't jump
+      const navSpace = nav.offsetHeight + parseFloat(getComputedStyle(nav).marginBottom);
+      document.body.style.paddingTop = `${navSpace}px`;
+    } else {
+      document.body.style.paddingTop = '';
+    }
+
     navOverlay.classList.toggle('is-open', isOpen);
     document.body.classList.toggle('menu-open', isOpen);
     navToggle.innerHTML = isOpen ? '&times;' : '&bull;&bull;&bull;';
