@@ -43,13 +43,14 @@ nav a.nav-home:hover {
 }
 
 /* Far-right ... / × toggle button */
+    /* Desktop size (smaller) */
 .nav-toggle {
   background: transparent;
   border: none;
   color: #333;
-  font-size: 1.25rem;
+  font-size: 0.9rem;   /* Adjusted down from 1.25rem for desktop */
   font-weight: bold;
-  letter-spacing: 2px;
+  letter-spacing: 1.5px;
   line-height: 1;
   cursor: pointer;
   padding: 4px 0;
@@ -122,6 +123,11 @@ body.menu-open .nav-toggle {
 }
 
 @media (max-width: 768px) {
+  .nav-toggle {
+    font-size: 1.25rem; /* Keeps your current mobile size */
+    letter-spacing: 2px;
+  }
+
   .nav-overlay-list a {
     font-size: 1.5rem;
   }
@@ -342,7 +348,7 @@ body.menu-open .nav-toggle {
 <!-- TOP MENU BAR -->
 <nav>
   <div class="nav-inner">
-    <a href="index.html" class="nav-home">Home</a>
+    <a href="index.html" class="nav-home">goodhsieh</a>
     <button
       class="nav-toggle"
       id="navToggle"
