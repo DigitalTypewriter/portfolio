@@ -13,17 +13,119 @@
     }
 
     /* Full-width Top Menu Bar (scrolls normally) */
-    nav {
-      background: #f4f4f4;
-      padding: 15px 0; /* Removed left/right padding here */
-      border-bottom: 1px solid #ddd;
-      margin-bottom: 30px;
-    }
-    .nav-inner {
-      width: 100%; /* Matches .project */
-      padding: 0 30px;   /* Matches .project */
-      box-sizing: border-box;
-    }
+/* Full-width Top Menu Bar */
+nav {
+  position: relative;
+  z-index: 1001; /* Keeps the bar and × button above the overlay */
+  background: #f4f4f4;
+  padding: 15px 0;
+  border-bottom: 1px solid #ddd;
+  margin-bottom: 30px;
+}
+
+.nav-inner {
+  width: 100%;
+  padding: 0 30px;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+nav a.nav-home {
+  text-decoration: none;
+  color: #333;
+  font-weight: bold;
+}
+
+nav a.nav-home:hover {
+  color: #0066cc;
+}
+
+/* Far-right ... / × toggle button */
+.nav-toggle {
+  background: transparent;
+  border: none;
+  color: #333;
+  font-size: 1.25rem;
+  font-weight: bold;
+  letter-spacing: 2px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 4px 0;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.nav-toggle:hover {
+  color: #0066cc;
+}
+
+/* Full-screen overlay */
+.nav-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(17, 17, 17, 0.96);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+.nav-overlay.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.nav-overlay-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  text-align: center;
+}
+
+.nav-overlay-list li {
+  margin: 24px 0;
+}
+
+.nav-overlay-list a {
+  color: #fff;
+  text-decoration: none;
+  font-size: 2rem;
+  font-weight: bold;
+  transition: color 0.2s ease;
+}
+
+.nav-overlay-list a:hover {
+  color: #66aaff;
+}
+
+/* Lock page scrolling when menu is open */
+body.menu-open {
+  overflow: hidden;
+}
+
+/* Keep the × button visible on dark overlay */
+body.menu-open nav {
+  background: transparent;
+  border-bottom-color: transparent;
+}
+
+body.menu-open nav a.nav-home,
+body.menu-open .nav-toggle {
+  color: #fff;
+}
+
+@media (max-width: 768px) {
+  .nav-overlay-list a {
+    font-size: 1.5rem;
+  }
+}
     .project {
       width: 100%; /* Widened from 800px to fit two columns comfortably */
       margin: 0;
@@ -83,8 +185,6 @@
     text-align: left;
   }
 }
-    nav a { margin-right: 20px; text-decoration: none; color: #333; font-weight: bold; }
-    nav a:hover { color: #0066cc; }
     img { max-width: 100%; height: auto; border-radius: 0; margin-bottom: 15px; }
 
 /* --- IMAGE CAROUSEL STYLES (1280x1024 aspect ratio) --- */
@@ -239,13 +339,30 @@
 <body>
 
   <!-- TOP MENU BAR -->
+<!-- TOP MENU BAR -->
 <nav>
   <div class="nav-inner">
-    <a href="index.html">Home</a>
-    <a href="#gallery">Gallery</a>
-    <a href="#video">Video</a>
+    <a href="index.html" class="nav-home">Home</a>
+    <button
+      class="nav-toggle"
+      id="navToggle"
+      aria-label="Open project menu"
+      aria-expanded="false"
+      aria-controls="navOverlay">
+      &bull;&bull;&bull;
+    </button>
   </div>
 </nav>
+
+<!-- FULL-SCREEN PROJECT OVERLAY -->
+<div class="nav-overlay" id="navOverlay" aria-hidden="true">
+  <ul class="nav-overlay-list">
+    <li><a href="ThermalActuator.html">Thermal Actuator</a></li>
+    <li><a href="project2.html">Project 2</a></li>
+    <li><a href="project3.html">Project 3</a></li>
+    <li><a href="project4.html">Project 4</a></li>
+  </ul>
+</div>
 
 <div class="project" id="thermal-actuator">
 
@@ -451,6 +568,31 @@
         startAutoSlide();
       }, 5000);
     }, { passive: true });
+  });
+
+  // --- FULL-SCREEN NAV OVERLAY TOGGLE ---
+  const navToggle = document.getElementById('navToggle');
+  const navOverlay = document.getElementById('navOverlay');
+
+  function setMenuState(isOpen) {
+    navOverlay.classList.toggle('is-open', isOpen);
+    document.body.classList.toggle('menu-open', isOpen);
+    navToggle.innerHTML = isOpen ? '&times;' : '&bull;&bull;&bull;';
+    navToggle.setAttribute('aria-expanded', String(isOpen));
+    navToggle.setAttribute('aria-label', isOpen ? 'Close project menu' : 'Open project menu');
+    navOverlay.setAttribute('aria-hidden', String(!isOpen));
+  }
+
+  navToggle.addEventListener('click', () => {
+    const isOpen = !navOverlay.classList.contains('is-open');
+    setMenuState(isOpen);
+  });
+
+  // Close when pressing Escape
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && navOverlay.classList.contains('is-open')) {
+      setMenuState(false);
+    }
   });
 </script>
 </body>
