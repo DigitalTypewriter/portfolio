@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wearable CT Gating</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+  <style>
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', sans-serif;
+      font-weight: 300; /* Default regular thickness */
+      margin: 0;
+      line-height: 1;
+    }
+    /* Full-width Top Menu Bar (scrolls normally) */
+    nav {
+      position: relative;
+      z-index: 1001; /* Keeps the bar and × button above the overlay */
+      background: #f4f4f4;
+      padding: 15px 0;
+      border-bottom: 1px solid #ddd;
+      margin-bottom: 30px;
+    }
+    .nav-inner {
+      width: 100%;
+      padding: 0 30px;
+      box-sizing: border-box;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    nav a.nav-home {
+      text-decoration: none;
+      color: #333;
+      font-weight: 400;
+    }
+    nav a.nav-home:hover {
+      color: #0066cc;
+    }
+    /* Far-right ... / × toggle button */
+    .nav-toggle {
+      background: transparent;
+      border: none;
+      color: #333;
+      font-size: 1rem;
+      letter-spacing: 1.5px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 5px 0;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .nav-toggle:hover {
+      color: #0066cc;
+    }
+    /* Full-screen overlay */
+    .nav-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(17, 17, 17, 0.96);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-y: auto;
+      padding: 80px 20px 40px;
+      box-sizing: border-box;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+    .nav-overlay.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+    .nav-overlay-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }  
+    .nav-overlay-list li {
+      margin: 30px 0;
+    }
+    .nav-overlay-list a {
+      color: #fff;
+      text-decoration: none;
+      font-size: 2rem;
+      font-weight: 500;
+      transition: color 0.2s ease;
+    }
+    .nav-overlay-list a:hover {
+      color: #66aaff;
+    }
+
+    /* Lock page scrolling when menu is open */
+    body.menu-open {
+      overflow: hidden;
+    }
+    /* Pin Home and × to the top while the menu is open */
+    body.menu-open nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background: transparent;
+      border-bottom-color: transparent;
+    }
+    body.menu-open nav a.nav-home,
+    body.menu-open .nav-toggle {
+      color: #fff;
+    }
+
+  @media (max-width: 768px) {
+    .nav-toggle {
+      font-size: 1rem; /* Keeps your current mobile size */
+      letter-spacing: 2px;
+    }
+    .nav-overlay-list a {
+      font-size: 1.5rem;
+    }
+  }
+    
+    .project {
+      width: 100%;
+      margin: 0;
+      padding: 0 30px 30px;
+      box-sizing: border-box;
+    }
+    /* Side-by-side layout on desktop */
+    html, body {
+      overflow-x: hidden; /* Prevents any accidental horizontal scrollbar */
+    }
+    .hero-layout {
+      display: flex;
+      gap: 0; /* Keep at 0, or if you want a gap, use flex: 3 and flex: 1 below */
+      align-items: flex-end;
+      margin-bottom: 30px;
+    }
+    .hero-layout .carousel-container {
+      flex: 3;        /* Replaces 75% — automatically accounts for any gap */
+      min-width: 0;
+      margin-bottom: 0;
+    }
+    .project-info {
+      flex: 2;
+      min-width: 0;
+      padding: 0 0 0 30px; /* Keeps 30px gap from carousel, flush with right edge */
+      box-sizing: border-box;
+      container-type: inline-size; /* Lets h1 scale to the exact width of this 40% column */
+      overflow-wrap: break-word;
+    }
+    .project-info h1 {
+      margin: 0 0 12px 0;
+      width: 100%;
+      font-size: 10cqi; /* Scales "Thermoactuator" to span 100% of the column width */
+      font-weight: 500;
+      line-height: 1;
+      white-space: nowrap; /* Keeps the title on a single full-width line */
+    }
+    .project-info p {
+      margin: 0 0 12px 0;
+      width: 100%;
+      font-weight: 200;
+      text-align: justify; /* Aligns both left and right edges with the header */
+      line-height: 1.25; /* Overrides body line-height: 1 for readability */
+    }
+    .project-info p:last-child {
+      margin-bottom: 0;
+    }
+    /* Stack vertically on small screens */
+    /* Mobile: Title/text on top, carousel below, video at bottom */
+  @media (max-width: 768px) {
+    .hero-layout {
+      flex-direction: column-reverse; /* Puts .project-info above the carousel */
+      align-items: stretch;           /* Ensures full width on mobile */
+      gap: 15px;
+    }
+    .hero-layout .carousel-container,
+    .project-info {
+      flex: none;
+      width: 100%;
+    }
+    .project-info {
+      padding: 0px;
+      text-align: left;
+    }
+  }
+    
+    img { max-width: 100%; height: auto; border-radius: 0; margin-bottom: 15px; }
+    /* --- IMAGE CAROUSEL STYLES (1280x1024 aspect ratio) --- */
+    .carousel-container {
+      position: relative;
+      margin-bottom: 30px;
+      border-radius: 0;
+      overflow: hidden;
+    }
+    .carousel-track {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      scrollbar-width: none; /* Firefox */
+    }
+    .carousel-track::-webkit-scrollbar {
+      display: none; /* Chrome/Safari */
+    }
+    .carousel-slide {
+      flex: 0 0 100%;
+      scroll-snap-align: start;
+      display: flex;          /* Stacks image and caption vertically */
+      flex-direction: column;
+    }
+    .carousel-slide .media-caption {
+      flex: 1;                /* Stretches shorter black bars to match the tallest one */
+    }
+    .carousel-slide img {
+      width: 100%;
+      aspect-ratio: 1280 / 1024;
+      height: auto;
+      object-fit: contain;     /* Fits the entire photo inside the frame without cropping */
+      background: transparent; /* Removes the black sidebars */
+      border-radius: 0;
+      display: block;
+      margin-bottom: 0;
+    }
+    /* --- UNOBSTRUCTED HOVER & TAP BUTTONS --- */
+    .carousel-btn {
+      position: absolute;
+      top: 50%;
+      z-index: 10;
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      background: transparent;
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-size: 24px;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.85));
+      -webkit-tap-highlight-color: transparent;
+      outline: none;
+      /* Hidden by default */
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .prev-btn {
+      left: 12px;
+      transform: translate(-10px, -50%);
+    }
+    .next-btn {
+      right: 12px;
+      transform: translate(10px, -50%);
+    }
+    /* Single class controls visibility for BOTH desktop & mobile */
+    .carousel-container.show-controls .carousel-btn {
+      opacity: 0.85;
+      pointer-events: auto;
+      transform: translate(0, -50%);
+    }
+  /* Direct pointer hover (desktop mouse only) */
+  @media (pointer: fine) {
+    .carousel-btn:hover {
+      opacity: 1;
+    }
+    .prev-btn:hover {
+      transform: translate(-3px, -50%) scale(1.15);
+    }
+    .next-btn:hover {
+      transform: translate(3px, -50%) scale(1.15);
+    }
+  }
+    /* Finger press / click animation */
+    .carousel-btn:active {
+      opacity: 1;
+    }
+    .prev-btn:active {
+      transform: translate(-3px, -50%) scale(1.15);
+    }
+    .next-btn:active {
+      transform: translate(3px, -50%) scale(1.15);
+    }
+    /* --- RESPONSIVE 16:9 VIDEO WRAPPER --- */
+    .video-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9; /* Replaces padding-bottom: 56.25% and height: 0 */
+      background: #000;     /* Blends any 1px subpixel rounding into the black caption */
+      overflow: hidden;
+      border-radius: 0;
+      margin-bottom: 0;
+    }
+    .video-wrapper iframe {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    /* --- ADD CAPTION CSS HERE --- */
+    figure.carousel-slide,
+    figure.video-figure {
+      margin: 0;
+    }
+    figure.video-figure {
+      margin-bottom: 30px;
+    }
+    /* Shared black rectangle caption bar for both carousel and video */
+    .media-caption {
+      display: block;
+      width: 100%;
+      box-sizing: border-box; /* Keeps padding flush with the media edges */
+      background: #000;
+      color: #fff;
+      padding: 10px 10px;
+      font-size: 0.75rem;
+      line-height: 1;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+
+<!-- TOP MENU BAR -->
+<nav>
+  <div class="nav-inner">
+    <a href="index.html" class="nav-home">goodhsieh</a>
+    <button
+      class="nav-toggle"
+      id="navToggle"
+      aria-label="Open project menu"
+      aria-expanded="false"
+      aria-controls="navOverlay">
+      &bull;&bull;&bull;
+    </button>
+  </div>
+</nav>
+
+<!-- FULL-SCREEN PROJECT OVERLAY -->
+<div class="nav-overlay" id="navOverlay" aria-hidden="true">
+  <ul class="nav-overlay-list">
+    <li><a href="Thermoactuator.html">Thermoactuator</a></li>
+    <li><a href="CTGating.html">Wearable CT Gating</a></li>
+    <li><a href="project3.html">Project 3</a></li>
+    <li><a href="project4.html">Project 4</a></li>
+  </ul>
+</div>
+
+<div class="project" id="ct-gating">
+<!-- SIDE-BY-SIDE CONTAINER -->
+<div class="hero-layout">
+<!-- LEFT: IMAGE CAROUSEL -->
+<div class="carousel-container" id="gallery">
+<div class="carousel-track" id="ct-gating-track">
+  <figure class="carousel-slide"><img src="images/Takeout_area.jpg" alt="die area view" width="1280" height="1024">
+    <figcaption class="media-caption"><strong>Figure 1.</strong> MPW die area view. Scanning electron microscopy (SEM) by Alejandro Perez,
+      <a href="https://ncf.uic.edu/" target="_blank" rel="noopener noreferrer" style="color: white;"> University of Illinois Chicago Nanotechnology Core Facility</a>.
+    </figcaption>
+  </figure>
+  <figure class="carousel-slide"><img src="images/Takeout_60deg.jpg" alt="Design 3" width="1280" height="1024">
+    <figcaption class="media-caption"><strong>Figure 2.</strong> Design 3. SEM micrograph (60°) by Alejandro Perez,
+      <a href="https://ncf.uic.edu/" target="_blank" rel="noopener noreferrer" style="color: white;"> University of Illinois Chicago Nanotechnology Core Facility</a>.
+    </figcaption>
+  </figure>
+  <figure class="carousel-slide"><img src="images/Takeout_45deg_design2.jpg" alt="Design 1" width="1280" height="1024">
+    <figcaption class="media-caption"><strong>Figure 3.</strong> Design 1. SEM micrograph (45°) by Alejandro Perez,
+      <a href="https://ncf.uic.edu/" target="_blank" rel="noopener noreferrer" style="color: white;"> University of Illinois Chicago Nanotechnology Core Facility</a>.
+    </figcaption>
+  </figure>
+  <figure class="carousel-slide"><img src="images/Takeout_45deg_design3.jpg" alt="Design 5" width="1280" height="1024">
+    <figcaption class="media-caption"><strong>Figure 4.</strong> Design 5. SEM micrograph (45°) by Alejandro Perez,
+      <a href="https://ncf.uic.edu/" target="_blank" rel="noopener noreferrer" style="color: white;"> University of Illinois Chicago Nanotechnology Core Facility</a>.
+    </figcaption>
+  </figure>
+  <figure class="carousel-slide"><img src="images/Takeout_75deg.jpg" alt="Takeout 75 degree view" width="1280" height="1024">
+    <figcaption class="media-caption"><strong>Figure 5.</strong> Side Profile. SEM micrograph (75°) by Alejandro Perez,
+      <a href="https://ncf.uic.edu/" target="_blank" rel="noopener noreferrer" style="color: white;"> University of Illinois Chicago Nanotechnology Core Facility</a>.
+    </figcaption>
+  </figure>
+  <figure class="carousel-slide"><img src="images/Takeout_CloseUp_design1.jpg" alt="Takeout close up design 1" width="1280" height="1024">
+    <figcaption class="media-caption"><strong>Figure 6.</strong> Cold-arm close-up. SEM micrograph by Alejandro Perez,
+      <a href="https://ncf.uic.edu/" target="_blank" rel="noopener noreferrer" style="color: white;"> University of Illinois Chicago Nanotechnology Core Facility</a>.
+    </figcaption>
+  </figure>
+  <figure class="carousel-slide"><img src="images/ECE449_MWP_ThermalActuator_GoldEtch.jpg" alt="Gold Etch" width="1280" height="1024">
+    <figcaption class="media-caption"><strong>Figure 7.</strong> Full wafer post-gold etch. Photograph by Eli Katz, Apr. 3, 2026.
+    </figcaption>
+  </figure>
+  <figure class="carousel-slide"><img src="images/ECE449_MWP_ThermalActuator_MetalEtch.jpg" alt="MetalEtch" style="object-fit: contain; background: transparent;">
+    <figcaption class="media-caption"><strong>Figure 8.</strong> Primary and backup wafer pre. vs. post-gold etch. Photograph by Eli Katz, Apr. 3, 2026.
+    </figcaption>
+  </figure>
+  <figure class="carousel-slide"><img src="images/ECE449_MWP_ThermalActuator_MetalEtch_CloseUp.jpg" alt="MetalEtchCloseUp" width="1280" height="1024">
+    <figcaption class="media-caption"><strong>Figure 9.</strong> Primary and backup wafer close-up. Photograph by Eli Katz, Apr. 3, 2026.
+    </figcaption>
+  </figure>
+  <figure class="carousel-slide"><img src="images/ECE449_ThermalActuator_mirror_design.jpg" alt="mirrorDesign" width="1280" height="1024">
+    <figcaption class="media-caption"><strong>Figure 10.</strong> Design 3 SEM micrograph laser-etched on silica glass mirror. Photograph by Daniel Tseng, May 5, 2026.
+    </figcaption>
+  </figure>
+  <figure class="carousel-slide"><img src="images/ECE449_ThermalActuator_mirror.jpg" alt="mirror" width="1280" height="1024">
+    <figcaption class="media-caption"><strong>Figure 11.</strong> SEM micrograph laser-etched on silica glass mirrors. Photograph by Daniel Tseng, May 5, 2026.
+    </figcaption>
+  </figure>
+</div>
+  <button class="carousel-btn prev-btn" onclick="moveSlide('ct-gating-track', -1)" aria-label="Previous slide">&#10094;</button>
+  <button class="carousel-btn next-btn" onclick="moveSlide('ct-gating-track', 1)" aria-label="Next slide">&#10095;</button>
+</div>
+
+<!-- RIGHT: TEXT -->
+<div class="project-info">
+  <h1>Wearable CT Gating</h1>
+  <p><span style="color: #999999;">2026</span>
+      <span style="display: block; font-size: 0.6rem; line-height: 1.25; margin: 4px 0 8px;">
+        Silicon-on-Insulator (SOI) wafer from Ultrasil LLC, Hayward, CA.<br>
+        Metallization and photolithography at University of Illinois Chicago NCF.<br>
+        Multi-project Wafer (MPW) supervised by Dr. Igor Paprotny and Alejandro Perez.
+      </span>
+      A group project to design, build, and test a U-shaped cantilever beam fabricated on a Cr/Au-coated SOI wafer.
+      As a proof-of-concept, the device examines the chemical and physical properties that produce mechanical deflection through thermal expansion.
+    </p>
+  </div>
+</div>
+<!-- BELOW: EMBEDDED YOUTUBE VIDEO -->
+<figure class="video-figure" id="video">
+  <div class="video-wrapper">
+    <iframe
+      src="https://www.youtube.com/embed/1FYDIWmLRHU?"
+      title="Wearable CT Gating Video"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+      allowfullscreen>
+    </iframe>
+  </div>
+  <figcaption class="media-caption">
+    [1] TeamTakeOut. <i>U-beam thermoactuator - design 5.</i> (Apr. 29, 2026) [Online Video]. Available: <a href="https://youtu.be/1FYDIWmLRHU" target="_blank" rel="noopener noreferrer" style="color: white;">https://youtu.be/UWyOg7NW6t4</a>
+  </figcaption>
+</figure>
+</div>
+
+<script>
+  function moveSlide(trackId, direction) {
+    const track = document.getElementById(trackId);
+    const slides = track.querySelectorAll('.carousel-slide');
+    if (!slides.length) return;
+    // Find the slide currently closest to the left edge
+    let currentIndex = 0;
+    let minDiff = Infinity;
+    slides.forEach((slide, i) => {
+      const diff = Math.abs(track.scrollLeft - slide.offsetLeft);
+      if (diff < minDiff) {
+        minDiff = diff;
+        currentIndex = i;
+      }
+    });
+    // Wrap around cleanly at the first and last slides
+    const nextIndex = (currentIndex + direction + slides.length) % slides.length;
+    // Scroll directly to the target slide's exact position (accounts for zoom and gap)
+    track.scrollTo({
+      left: slides[nextIndex].offsetLeft,
+      behavior: 'smooth'
+    });
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+      }
+    }
+    document.querySelectorAll('.carousel-container').forEach(carousel => {
+      const track = carousel.querySelector('.carousel-track');
+      const slides = track.querySelectorAll('.carousel-slide');
+      let hideTimeout;
+      let autoSlideTimer;
+      let resumeTimeout;
+      // --- RESIZE & ZOOM ALIGNMENT FIX ---
+      let currentIndex = 0;
+      let isResizing = false;
+      let resizeTimer;
+      // Keep track of which slide is currently active
+      track.addEventListener('scroll', () => {
+        if (!isResizing) {
+          let closest = 0;
+          let minDiff = Infinity;
+          slides.forEach((slide, i) => {
+            const diff = Math.abs(track.scrollLeft - slide.offsetLeft);
+            if (diff < minDiff) {
+              minDiff = diff;
+              closest = i;
+            }
+          });
+        currentIndex = closest;
+        }
+      }, { passive: true });
+      // Instantly re-snap to the active slide's exact pixel position on resize/zoom
+      const alignSlide = () => {
+        if (!slides.length) return;
+        isResizing = true;
+        track.scrollTo({
+          left: slides[currentIndex].offsetLeft,
+          behavior: 'instant'
+        });
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          isResizing = false;
+        }, 150);
+      };
+      window.addEventListener('resize', alignSlide);
+      // --- AUTO-SLIDE LOGIC ---
+      const startAutoSlide = () => {
+        clearInterval(autoSlideTimer);
+        autoSlideTimer = setInterval(() => {
+          moveSlide(track.id, 1);
+        }, 5000); // Slides every 5 seconds when idle
+      };
+      const pauseAutoSlide = () => {
+        clearInterval(autoSlideTimer);
+        clearTimeout(resumeTimeout);
+      };
+      // Start auto-sliding when page loads
+      startAutoSlide();
+      // --- DESKTOP MOUSE INTERACTION ---
+      carousel.addEventListener('pointerenter', (e) => {
+        if (e.pointerType === 'mouse') {
+          carousel.classList.add('show-controls');
+          pauseAutoSlide(); // Pause while user is inspecting/hovering
+        }
+      });
+      carousel.addEventListener('pointerleave', (e) => {
+        if (e.pointerType === 'mouse') {
+          carousel.classList.remove('show-controls');
+          startAutoSlide(); // Resume when mouse leaves
+        }
+      });
+      // --- MOBILE TOUCH INTERACTION ---
+      carousel.addEventListener('touchstart', () => {
+        carousel.classList.add('show-controls');
+        clearTimeout(hideTimeout);
+        pauseAutoSlide(); // Pause while user is tapping/swiping
+        // Hide arrows after 2 seconds
+        hideTimeout = setTimeout(() => {
+          carousel.classList.remove('show-controls');
+        }, 2000);
+        // Resume auto-sliding after 5 seconds of idle time
+        resumeTimeout = setTimeout(() => {
+          startAutoSlide();
+        }, 5000);
+      }, { passive: true });
+  });
+
+  // --- FULL-SCREEN NAV OVERLAY TOGGLE ---
+  const nav = document.querySelector('nav');
+  const navToggle = document.getElementById('navToggle');
+  const navOverlay = document.getElementById('navOverlay');
+  function setMenuState(isOpen) {
+    if (isOpen) {
+      // Hold the exact space nav leaves behind so the page doesn't jump
+      const navSpace = nav.offsetHeight + parseFloat(getComputedStyle(nav).marginBottom);
+      document.body.style.paddingTop = `${navSpace}px`;
+    } else {
+      document.body.style.paddingTop = '';
+    }
+    navOverlay.classList.toggle('is-open', isOpen);
+    document.body.classList.toggle('menu-open', isOpen);
+    navToggle.innerHTML = isOpen ? '&times;' : '&bull;&bull;&bull;';
+    navToggle.setAttribute('aria-expanded', String(isOpen));
+    navToggle.setAttribute('aria-label', isOpen ? 'Close project menu' : 'Open project menu');
+    navOverlay.setAttribute('aria-hidden', String(!isOpen));
+  }
+  navToggle.addEventListener('click', () => {
+    const isOpen = !navOverlay.classList.contains('is-open');
+    setMenuState(isOpen);
+  });
+  // Close when pressing Escape
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && navOverlay.classList.contains('is-open')) {
+      setMenuState(false);
+    }
+  });
+</script>
+</body>
+</html>
