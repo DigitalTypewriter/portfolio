@@ -164,21 +164,33 @@ body.menu-open .nav-toggle {
   min-width: 0;
   margin-bottom: 0;
 }
-
 .project-info {
-  flex: 2;        /* Replaces 25% — automatically accounts for any gap */
-  min-width: 0;   /* Allows the column to shrink cleanly with the window */
-  padding: 30px 30px;
+  flex: 2;
+  min-width: 0;
+  padding: 0 0 0 30px;        /* Keeps 30px gap from carousel, flush with right edge */
   box-sizing: border-box;
-  overflow-wrap: break-word; /* Wraps long words like "ThermalActuator" instead of overflowing */
+  container-type: inline-size; /* Lets h1 scale to the exact width of this 40% column */
+  overflow-wrap: break-word;
 }
-    }
-    .project-info h1 {
-      margin-top: 0;  /* Aligns the title with the top edge of the carousel */
-    }
-    .project-info p:last-child {
-      margin-bottom: 0; /* Removes default paragraph gap at the bottom */
-    }
+
+.project-info h1 {
+  margin: 0 0 12px 0;
+  width: 100%;
+  font-size: 11.8cqi;         /* Scales "Thermoactuator" to span 100% of the column width */
+  line-height: 1;
+  white-space: nowrap;        /* Keeps the title on a single full-width line */
+}
+
+.project-info p {
+  margin: 0 0 12px 0;
+  width: 100%;
+  text-align: justify;        /* Aligns both left and right edges with the header */
+  line-height: 1.5;           /* Overrides body line-height: 1 for readability */
+}
+
+.project-info p:last-child {
+  margin-bottom: 0;
+}
 /* Stack vertically on small screens */
     /* Mobile: Title/text on top, carousel below, video at bottom */
 @media (max-width: 768px) {
