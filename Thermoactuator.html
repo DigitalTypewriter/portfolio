@@ -427,7 +427,6 @@
     </p>
   </div>
 </div>
-
 <!-- BELOW: EMBEDDED YOUTUBE VIDEO -->
 <figure class="video-figure" id="video">
   <div class="video-wrapper">
@@ -449,7 +448,6 @@
     const track = document.getElementById(trackId);
     const slides = track.querySelectorAll('.carousel-slide');
     if (!slides.length) return;
-
     // Find the slide currently closest to the left edge
     let currentIndex = 0;
     let minDiff = Infinity;
@@ -460,119 +458,102 @@
         currentIndex = i;
       }
     });
-
     // Wrap around cleanly at the first and last slides
     const nextIndex = (currentIndex + direction + slides.length) % slides.length;
-
     // Scroll directly to the target slide's exact position (accounts for zoom and gap)
     track.scrollTo({
       left: slides[nextIndex].offsetLeft,
       behavior: 'smooth'
     });
-
     if (document.activeElement instanceof HTMLElement) {
       document.activeElement.blur();
+      }
     }
-  }
-
-  document.querySelectorAll('.carousel-container').forEach(carousel => {
-    const track = carousel.querySelector('.carousel-track');
-    const slides = track.querySelectorAll('.carousel-slide');
-    let hideTimeout;
-    let autoSlideTimer;
-    let resumeTimeout;
-
-    // --- RESIZE & ZOOM ALIGNMENT FIX ---
-    let currentIndex = 0;
-    let isResizing = false;
-    let resizeTimer;
-
-    // Keep track of which slide is currently active
-    track.addEventListener('scroll', () => {
-      if (!isResizing) {
-        let closest = 0;
-        let minDiff = Infinity;
-        slides.forEach((slide, i) => {
-          const diff = Math.abs(track.scrollLeft - slide.offsetLeft);
-          if (diff < minDiff) {
-            minDiff = diff;
-            closest = i;
-          }
-        });
+    document.querySelectorAll('.carousel-container').forEach(carousel => {
+      const track = carousel.querySelector('.carousel-track');
+      const slides = track.querySelectorAll('.carousel-slide');
+      let hideTimeout;
+      let autoSlideTimer;
+      let resumeTimeout;
+      // --- RESIZE & ZOOM ALIGNMENT FIX ---
+      let currentIndex = 0;
+      let isResizing = false;
+      let resizeTimer;
+      // Keep track of which slide is currently active
+      track.addEventListener('scroll', () => {
+        if (!isResizing) {
+          let closest = 0;
+          let minDiff = Infinity;
+          slides.forEach((slide, i) => {
+            const diff = Math.abs(track.scrollLeft - slide.offsetLeft);
+            if (diff < minDiff) {
+              minDiff = diff;
+              closest = i;
+            }
+          });
         currentIndex = closest;
-      }
-    }, { passive: true });
-
-    // Instantly re-snap to the active slide's exact pixel position on resize/zoom
-    const alignSlide = () => {
-      if (!slides.length) return;
-      isResizing = true;
-      track.scrollTo({
-        left: slides[currentIndex].offsetLeft,
-        behavior: 'instant'
+        }
+      }, { passive: true });
+      // Instantly re-snap to the active slide's exact pixel position on resize/zoom
+      const alignSlide = () => {
+        if (!slides.length) return;
+        isResizing = true;
+        track.scrollTo({
+          left: slides[currentIndex].offsetLeft,
+          behavior: 'instant'
+        });
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          isResizing = false;
+        }, 150);
+      };
+      window.addEventListener('resize', alignSlide);
+      // --- AUTO-SLIDE LOGIC ---
+      const startAutoSlide = () => {
+        clearInterval(autoSlideTimer);
+        autoSlideTimer = setInterval(() => {
+          moveSlide(track.id, 1);
+        }, 5000); // Slides every 5 seconds when idle
+      };
+      const pauseAutoSlide = () => {
+        clearInterval(autoSlideTimer);
+        clearTimeout(resumeTimeout);
+      };
+      // Start auto-sliding when page loads
+      startAutoSlide();
+      // --- DESKTOP MOUSE INTERACTION ---
+      carousel.addEventListener('pointerenter', (e) => {
+        if (e.pointerType === 'mouse') {
+          carousel.classList.add('show-controls');
+          pauseAutoSlide(); // Pause while user is inspecting/hovering
+        }
       });
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(() => {
-        isResizing = false;
-      }, 150);
-    };
-
-    window.addEventListener('resize', alignSlide);
-
-    // --- AUTO-SLIDE LOGIC ---
-    const startAutoSlide = () => {
-      clearInterval(autoSlideTimer);
-      autoSlideTimer = setInterval(() => {
-        moveSlide(track.id, 1);
-      }, 5000); // Slides every 5 seconds when idle
-    };
-
-    const pauseAutoSlide = () => {
-      clearInterval(autoSlideTimer);
-      clearTimeout(resumeTimeout);
-    };
-
-    // Start auto-sliding when page loads
-    startAutoSlide();
-
-    // --- DESKTOP MOUSE INTERACTION ---
-    carousel.addEventListener('pointerenter', (e) => {
-      if (e.pointerType === 'mouse') {
+      carousel.addEventListener('pointerleave', (e) => {
+        if (e.pointerType === 'mouse') {
+          carousel.classList.remove('show-controls');
+          startAutoSlide(); // Resume when mouse leaves
+        }
+      });
+      // --- MOBILE TOUCH INTERACTION ---
+      carousel.addEventListener('touchstart', () => {
         carousel.classList.add('show-controls');
-        pauseAutoSlide(); // Pause while user is inspecting/hovering
-      }
-    });
-
-    carousel.addEventListener('pointerleave', (e) => {
-      if (e.pointerType === 'mouse') {
-        carousel.classList.remove('show-controls');
-        startAutoSlide(); // Resume when mouse leaves
-      }
-    });
-
-    // --- MOBILE TOUCH INTERACTION ---
-    carousel.addEventListener('touchstart', () => {
-      carousel.classList.add('show-controls');
-      clearTimeout(hideTimeout);
-      pauseAutoSlide(); // Pause while user is tapping/swiping
-
-      // Hide arrows after 2 seconds
-      hideTimeout = setTimeout(() => {
-        carousel.classList.remove('show-controls');
-      }, 2000);
-
-      // Resume auto-sliding after 5 seconds of idle time
-      resumeTimeout = setTimeout(() => {
-        startAutoSlide();
-      }, 5000);
-    }, { passive: true });
+        clearTimeout(hideTimeout);
+        pauseAutoSlide(); // Pause while user is tapping/swiping
+        // Hide arrows after 2 seconds
+        hideTimeout = setTimeout(() => {
+          carousel.classList.remove('show-controls');
+        }, 2000);
+        // Resume auto-sliding after 5 seconds of idle time
+        resumeTimeout = setTimeout(() => {
+          startAutoSlide();
+        }, 5000);
+      }, { passive: true });
   });
 
   // --- FULL-SCREEN NAV OVERLAY TOGGLE ---
-const nav = document.querySelector('nav');
+  const nav = document.querySelector('nav');
   const navToggle = document.getElementById('navToggle');
   const navOverlay = document.getElementById('navOverlay');
-
   function setMenuState(isOpen) {
     if (isOpen) {
       // Hold the exact space nav leaves behind so the page doesn't jump
@@ -581,7 +562,6 @@ const nav = document.querySelector('nav');
     } else {
       document.body.style.paddingTop = '';
     }
-
     navOverlay.classList.toggle('is-open', isOpen);
     document.body.classList.toggle('menu-open', isOpen);
     navToggle.innerHTML = isOpen ? '&times;' : '&bull;&bull;&bull;';
@@ -589,12 +569,10 @@ const nav = document.querySelector('nav');
     navToggle.setAttribute('aria-label', isOpen ? 'Close project menu' : 'Open project menu');
     navOverlay.setAttribute('aria-hidden', String(!isOpen));
   }
-
   navToggle.addEventListener('click', () => {
     const isOpen = !navOverlay.classList.contains('is-open');
     setMenuState(isOpen);
   });
-
   // Close when pressing Escape
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && navOverlay.classList.contains('is-open')) {
