@@ -194,23 +194,23 @@
   transform: translate(3px, -50%) scale(1.15);
 }
 
-    /* --- RESPONSIVE 16:9 VIDEO WRAPPER --- */
+/* --- RESPONSIVE 16:9 VIDEO WRAPPER --- */
 .video-wrapper {
   position: relative;
-  padding-bottom: 56.25%;
-  height: 0;
+  width: 100%;
+  aspect-ratio: 16 / 9; /* Replaces padding-bottom: 56.25% and height: 0 */
+  background: #000;     /* Blends any 1px subpixel rounding into the black caption */
   overflow: hidden;
-  border-radius: 0; /* Sharp corners */
+  border-radius: 0;
   margin-bottom: 0;
 }
-    .video-wrapper iframe {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      border: 0;
-    }
+
+.video-wrapper iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
 
     /* --- ADD CAPTION CSS HERE --- */
     figure.carousel-slide,
