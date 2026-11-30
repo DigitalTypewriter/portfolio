@@ -323,6 +323,68 @@
       line-height: 1;
       text-align: left;
     }
+
+/* Fullscreen overlay for project pages */
+.about-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.92);
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+  z-index: 1000;
+}
+
+.about-overlay:target {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.about-close {
+  position: absolute;
+  top: 24px;
+  right: 32px;
+  color: white;
+  text-decoration: none;
+  font-size: 2rem;
+  line-height: 1;
+}
+
+/* Shared content layout (used in both the overlay and index.html) */
+.about-content {
+  max-width: 600px;
+  width: 100%;
+}
+
+.personal-statement {
+  text-align: center;
+  line-height: 1.6;
+  margin-bottom: 32px;
+}
+
+.personal-info {
+  text-align: left;
+  line-height: 1.8;
+}
+
+.personal-info a {
+  color: white;
+  text-decoration: underline;
+}
+
+/* Center the content on index.html */
+.home-main {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 24px;
+}
   </style>
 </head>
 <body>
@@ -330,7 +392,7 @@
 <!-- TOP MENU BAR -->
 <nav>
   <div class="nav-inner">
-    <a href="index.html" class="nav-home">goodhsieh</a>
+    <a href="#about-overlay" class="nav-home">dtsengpochun</a>
     <button
       class="nav-toggle"
       id="navToggle"
@@ -351,6 +413,18 @@
     <li><a href="https://pages.htgaa.org/2026a/daniel-tseng/projects/individual-final-project/index.html">Lemna minEr</a></li>
   </ul>
 </div>
+
+<main class="home-main">
+  <div class="about-content">
+    <p class="personal-statement">
+      Your personal statement goes here. Keep it concise—two to three sentences about your background, engineering focus, and what you build.
+    </p>
+    <div class="personal-info">
+      <div>LinkedIn: <a href="https://www.linkedin.com/in/your-handle" target="_blank" rel="noopener noreferrer">linkedin.com/in/your-handle</a></div>
+      <div>Email: <a href="mailto:your.email@example.com">your.email@example.com</a></div>
+    </div>
+  </div>
+</main>
 
 <div class="project" id="thermal-actuator">
 <!-- SIDE-BY-SIDE CONTAINER -->
@@ -438,7 +512,7 @@
     </iframe>
   </div>
   <figcaption class="media-caption">
-    [1] TeamTakeOut. <i>U-beam thermoactuator - design 5.</i> (Apr. 29, 2026) [Online Video]. Available: <a href="https://youtu.be/UWyOg7NW6t4" target="_blank" rel="noopener noreferrer" style="color: white;">https://youtu.be/UWyOg7NW6t4</a>
+    [1] TeamTakeOut. Die probing on design 5. (Apr. 29, 2026) [Online Video]. Available: <a href="https://youtu.be/UWyOg7NW6t4" target="_blank" rel="noopener noreferrer" style="color: white;">https://youtu.be/UWyOg7NW6t4</a>
   </figcaption>
 </figure>
 </div>
