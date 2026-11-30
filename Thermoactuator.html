@@ -323,70 +323,6 @@
       line-height: 1;
       text-align: left;
     }
-
-/* Full-screen About overlay (hidden until #about-overlay is clicked) */
-.about-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 1002;
-  background: rgba(17, 17, 17, 0.96);
-  color: #fff;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 80px 24px 40px;
-  box-sizing: border-box;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: opacity 0.25s ease, visibility 0.25s ease;
-}
-
-.about-overlay:target {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-}
-
-.about-close {
-  position: absolute;
-  top: 15px;
-  right: 30px;
-  color: #fff;
-  text-decoration: none;
-  font-size: 2rem;
-  line-height: 1;
-}
-
-.about-close:hover {
-  color: #66aaff;
-}
-
-/* Shared layout for overlay & index.html */
-.about-content {
-  max-width: 600px;
-  width: 100%;
-}
-
-.personal-statement {
-  text-align: center;
-  line-height: 1.5;
-  margin: 0 0 32px 0;
-}
-
-.personal-info {
-  text-align: left;
-  line-height: 1.8;
-}
-
-.personal-info a {
-  color: #fff;
-  text-decoration: underline;
-}
-
-.personal-info a:hover {
-  color: #66aaff;
-}
   </style>
 </head>
 <body>
@@ -394,7 +330,7 @@
 <!-- TOP MENU BAR -->
 <nav>
   <div class="nav-inner">
-    <a href="#about-overlay" class="nav-home">dtsengpochun</a>
+    <a href="" class="nav-home">dtsengpochun</a>
     <button
       class="nav-toggle"
       id="navToggle"
@@ -415,18 +351,6 @@
     <li><a href="https://pages.htgaa.org/2026a/daniel-tseng/projects/individual-final-project/index.html">Lemna minEr</a></li>
   </ul>
 </div>
-
-<main class="home-main">
-  <div class="about-content">
-    <p class="personal-statement">
-      Your personal statement goes here. Keep it concise—two to three sentences about your background, engineering focus, and what you build.
-    </p>
-    <div class="personal-info">
-      <div>LinkedIn: <a href="https://www.linkedin.com/in/your-handle" target="_blank" rel="noopener noreferrer">linkedin.com/in/your-handle</a></div>
-      <div>Email: <a href="mailto:your.email@example.com">your.email@example.com</a></div>
-    </div>
-  </div>
-</main>
 
 <div class="project" id="thermal-actuator">
 <!-- SIDE-BY-SIDE CONTAINER -->
